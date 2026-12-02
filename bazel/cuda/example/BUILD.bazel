@@ -1,0 +1,16 @@
+load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
+load("//bazel/cuda:cuda_library.bzl", "cuda_library")
+
+cuda_library(
+    name = "kernels",
+    srcs = ["kernels.cu"],
+    hdrs = ["kernels.cuh"],
+    local_defines = ["SAXPY_A=3"],
+    deps = ["@cuda_toolkit//:cudart_static"],
+)
+
+cc_binary(
+    name = "saxpy",
+    srcs = ["main.cc"],
+    deps = [":kernels"],
+)
