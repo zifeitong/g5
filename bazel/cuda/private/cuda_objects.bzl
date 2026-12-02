@@ -13,13 +13,10 @@ CUDA_TOOLCHAIN_TYPE = "//bazel/cuda/toolchain:toolchain_type"
 # Export toolkit headers to native C++ consumers as well as CUDA sources.
 CUDA_TOOLKIT_HDRS = [Label("@cuda_toolkit//:headers")]
 
-def _merged_compilation_inputs(ctx, toolkit_header_targets):
-    """Merge dependency and toolkit compilation contexts."""
+def _merged_compilation_inputs(ctx):
+    """Merge the dependency compilation contexts."""
     return cc_common.merge_compilation_contexts(
-        compilation_contexts = [
-            dep[CcInfo].compilation_context
-            for dep in list(ctx.attr.deps) + list(toolkit_header_targets)
-        ],
+        compilation_contexts = [dep[CcInfo].compilation_context for dep in ctx.attr.deps],
     )
 
 def _cuda_objects_impl(ctx):
@@ -37,7 +34,7 @@ def _cuda_objects_impl(ctx):
         ctx,
         cuda_toolchain,
         cc_toolchain,
-        _merged_compilation_inputs(ctx, cuda_toolchain.headers),
+        _merged_compilation_inputs(ctx),
         archs,
     )
 

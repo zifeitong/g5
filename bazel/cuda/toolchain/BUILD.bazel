@@ -10,7 +10,6 @@ cuda_toolchain(
         "--expt-relaxed-constexpr",
         "--extended-lambda",
     ],
-    headers = ["@cuda_toolkit//:headers"],
     nvcc = "@cuda_toolkit//:bin/nvcc",
     toolkit_files = ["@cuda_toolkit//:toolkit_files"],
 )

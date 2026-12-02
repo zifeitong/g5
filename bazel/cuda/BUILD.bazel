@@ -2,6 +2,8 @@ load("@bazel_skylib//rules:common_settings.bzl", "string_list_flag")
 
 package(default_visibility = ["//visibility:public"])
 
+# CUDA target architectures.
+#
 # Build for Hopper and Blackwell by default.
 # Override with --//bazel/cuda:archs=... or at the per-target level.
 string_list_flag(

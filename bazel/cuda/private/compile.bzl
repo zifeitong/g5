@@ -70,8 +70,6 @@ def prepare_cuda_compilation(
 
     args.add("-ccbin=" + host_compiler)
     args.add("-std=" + cuda_toolchain.cuda_std)
-    if cuda_toolchain.allow_unsupported_compiler:
-        args.add("--allow-unsupported-compiler")
     args.add_all(_generate_code_flags(archs))
     args.add_all(cuda_toolchain.compile_args)
 
