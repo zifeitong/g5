@@ -797,8 +797,8 @@
     },
     "@@rules_python+//python/uv:uv.bzl%uv": {
       "general": {
-        "bzlTransitiveDigest": "gjd3U8Qgp/rpqDoOvUNiVKggaRJOv0EjaXoDyflJ2J0=",
-        "usagesDigest": "LCPgc6OYAryd0HQJS9CtnCxvca1YfrjIZ67iPax2aRs=",
+        "bzlTransitiveDigest": "+9d3Xk+XLM+3cS8xVHR6XRn3dYpPmBavXbfU8v/qtnc=",
+        "usagesDigest": "4e/XAQ6rWf/VgO2M/AkIea/bCdxqQ/k7sOmxAjQom7E=",
         "recordedInputs": [
           "REPO_MAPPING:rules_python+,bazel_tools bazel_tools",
           "REPO_MAPPING:rules_python+,platforms platforms"
