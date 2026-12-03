@@ -11,6 +11,9 @@ _UNSUPPORTED_HOST_FEATURES = [
     "layering_check",
     "parse_headers",
     "cpp_modules",
+    # LTO would make nvcc emit bitcode, which cc_library cannot link as an object.
+    "thin_lto",
+    "full_lto",
 ]
 
 def _host_feature_configuration(ctx, cc_toolchain):
