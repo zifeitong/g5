@@ -21,6 +21,7 @@ _COMPONENTS = [
     "cccl",
     "cuda_crt",
     "cuda_cudart",
+    "cuda_cuobjdump",
     "cuda_nvcc",
     "cuda_profiler_api",
     # Static runtime support, separate from cuda_cudart since CUDA 13.
