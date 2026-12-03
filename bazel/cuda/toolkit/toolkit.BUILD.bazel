@@ -28,6 +28,9 @@ filegroup(
 cc_library(
     name = "headers",
     hdrs = glob(["include/**"]),
+    # -isystem, not -I: nvcc hands the host compiler one flattened file, where
+    # clang's "declared in a header" warning suppression no longer applies.
+    features = ["external_include_paths"],
     # Host compiles need CUDA 13's separate CCCL include directory.
     includes = [
         "include",
