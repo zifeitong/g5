@@ -23,8 +23,7 @@ cc_binary(
 )
 ```
 
-Every `cuda_library` links the static CUDA runtime; `--//bazel/cuda:runtime=...`
-selects another.
+Every `cuda_library` links the static CUDA runtime.
 
 ```sh
 bazel build //path/to:app
