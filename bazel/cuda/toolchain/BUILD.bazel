@@ -9,6 +9,8 @@ cuda_toolchain(
     compile_args = [
         "--expt-relaxed-constexpr",
         "--extended-lambda",
+        # nvcc only warns when device code calls a host function.
+        "-Werror=cross-execution-space-call",
     ],
     nvcc = "@cuda_toolkit//:bin/nvcc",
     toolkit_files = ["@cuda_toolkit//:toolkit_files"],
