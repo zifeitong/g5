@@ -14,3 +14,10 @@ string_list_flag(
         "sm_103a",
     ],
 )
+
+# CUDA runtime linked into every cuda_library.
+# Override with --//bazel/cuda:runtime=...
+label_flag(
+    name = "runtime",
+    build_setting_default = "@cuda_toolkit//:cudart_static",
+)

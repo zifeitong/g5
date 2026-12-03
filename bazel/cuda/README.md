@@ -19,9 +19,12 @@ cuda_library(
 cc_binary(
     name = "app",
     srcs = ["main.cc"],
-    deps = [":kernels", "@cuda_toolkit//:cudart_static"],
+    deps = [":kernels"],
 )
 ```
+
+Every `cuda_library` links the static CUDA runtime; `--//bazel/cuda:runtime=...`
+selects another.
 
 ```sh
 bazel build //path/to:app

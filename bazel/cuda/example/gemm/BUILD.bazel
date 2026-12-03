@@ -12,7 +12,6 @@ cuda_library(
     hdrs = ["kernels.cuh"],
     copts = ["-lineinfo"],
     ptxasopts = ["-v"],
-    deps = ["@cuda_toolkit//:cudart_static"],
 )
 
 cc_binary(

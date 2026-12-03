@@ -6,7 +6,6 @@ cuda_library(
     srcs = ["kernels.cu"],
     hdrs = ["kernels.cuh"],
     local_defines = ["SAXPY_A=3"],
-    deps = ["@cuda_toolkit//:cudart_static"],
 )
 
 cc_binary(

@@ -104,7 +104,7 @@ def cuda_library(
     cc_library(
         name = name,
         srcs = [":" + objects_name],
-        deps = [":" + headers_name],
+        deps = [":" + headers_name, Label("//bazel/cuda:runtime")],
         implementation_deps = implementation_deps,
         additional_compiler_inputs = additional_compiler_inputs,
         local_defines = local_defines,
