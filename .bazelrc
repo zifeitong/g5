@@ -5,14 +5,20 @@ common --cxxopt=-std=c++23
 common --enable_platform_specific_config
 
 # Set the target glibc version.
-common:linux --host_platform=//bazel:platform_linux
+common:linux --host_platform=//bazel/config:platform_linux
 
 # Enable thinLTO.
 common:thin_lto --features=thin_lto
 common:thin_lto --copt=-Wno-unused-command-line-argument
 
+# Pick the target platform from the stdlib and target_cpu configs.
+common --platform_mappings=bazel/config/platform_mappings
+
 # Opt-in libstdc++ instead of the default libc++.
-common:libstdcxx --platforms=//bazel:platform_linux_libstdcxx
+common:libstdcxx --//bazel/config:stdlib=libstdc++
+
+# Cross-compile for aarch64 Linux.
+common:aarch64 --//bazel/config:target_cpu=aarch64
 
 # Enable sanitizers.
 common:asan --@llvm//config:asan=true

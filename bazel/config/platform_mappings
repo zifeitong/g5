@@ -1,0 +1,8 @@
+flags:
+  --//bazel/config:target_cpu=aarch64
+  --//bazel/config:stdlib=libstdc++
+    //bazel/config:platform_linux_libstdcxx_aarch64
+  --//bazel/config:target_cpu=aarch64
+    //bazel/config:platform_linux_aarch64
+  --//bazel/config:stdlib=libstdc++
+    //bazel/config:platform_linux_libstdcxx

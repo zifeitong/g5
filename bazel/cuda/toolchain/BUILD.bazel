@@ -1,0 +1,45 @@
+load(":cuda_toolchain.bzl", "cuda_toolchain")
+
+package(default_visibility = ["//visibility:public"])
+
+toolchain_type(name = "toolchain_type")
+
+# Supported toolchains: (execution CPU, target CPU, extra nvcc flags).
+# nvcc only cross-compiles from x86_64 to aarch64.
+_TOOLCHAINS = [
+    ("x86_64", "x86_64", []),
+    ("aarch64", "aarch64", []),
+    ("x86_64", "aarch64", ["--target-directory=sbsa-linux"]),
+]
+
+[
+    cuda_toolchain(
+        name = "nvcc_toolchain_{}_{}".format(exec_cpu, target_cpu),
+        compile_args = [
+            "--expt-relaxed-constexpr",
+            "--extended-lambda",
+            "-Werror=cross-execution-space-call",
+        ] + extra_args,
+        nvcc = "@cuda_toolkit_{}//:bin/nvcc".format(exec_cpu),
+        tags = ["manual"],
+        toolkit_files = ["@cuda_toolkit_{}//:toolkit_files".format(exec_cpu)],
+    )
+    for exec_cpu, target_cpu, extra_args in _TOOLCHAINS
+]
+
+[
+    toolchain(
+        name = "nvcc_linux_{}_{}".format(exec_cpu, target_cpu),
+        exec_compatible_with = [
+            "@platforms//os:linux",
+            "@platforms//cpu:" + exec_cpu,
+        ],
+        target_compatible_with = [
+            "@platforms//os:linux",
+            "@platforms//cpu:" + target_cpu,
+        ],
+        toolchain = ":nvcc_toolchain_{}_{}".format(exec_cpu, target_cpu),
+        toolchain_type = ":toolchain_type",
+    )
+    for exec_cpu, target_cpu, _ in _TOOLCHAINS
+]

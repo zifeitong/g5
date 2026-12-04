@@ -1,0 +1,32 @@
+load("@bazel_skylib//rules:common_settings.bzl", "string_list_flag")
+
+package(default_visibility = ["//visibility:public"])
+
+# CUDA target architectures.
+#
+# Build for Hopper and Blackwell by default.
+# Override with --//bazel/cuda:archs=... or at the per-target level.
+string_list_flag(
+    name = "archs",
+    build_setting_default = [
+        "sm_90a",
+        "sm_100a",
+        "sm_103a",
+    ],
+)
+
+# CUDA runtime and headers.
+[
+    alias(
+        name = target,
+        actual = select({
+            "@platforms//cpu:x86_64": "@cuda_toolkit_x86_64//:" + target,
+            "@platforms//cpu:aarch64": "@cuda_toolkit_aarch64//:" + target,
+        }),
+        target_compatible_with = ["@platforms//os:linux"],
+    )
+    for target in [
+        "cudart_static",
+        "headers",
+    ]
+]
