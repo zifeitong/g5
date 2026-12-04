@@ -1,0 +1,55 @@
+load("@bazel_skylib//rules:common_settings.bzl", "string_flag")
+
+package(default_visibility = ["//visibility:public"])
+
+# Set the target glibc version.
+platform(
+    name = "platform_linux",
+    constraint_values = [
+        "@platforms//os:linux",
+        "@llvm//constraints/libc:gnu.2.43",
+    ],
+    parents = ["@platforms//host"],
+)
+
+# Enables libstdc++ on Linux.
+platform(
+    name = "platform_linux_libstdcxx",
+    constraint_values = [
+        "@llvm//constraints/cxxstdlib:libstdcxx.16.1.0",
+    ],
+    parents = [":platform_linux"],
+)
+
+# Cross-compiles for aarch64.
+[
+    platform(
+        name = name + "_aarch64",
+        constraint_values = ["@platforms//cpu:aarch64"],
+        parents = [":" + name],
+    )
+    for name in [
+        "platform_linux",
+        "platform_linux_libstdcxx",
+    ]
+]
+
+# Set by --config=libstdcxx and --config=aarch64. platform_mappings picks the
+# target platform from them, so the two configs combine.
+string_flag(
+    name = "stdlib",
+    build_setting_default = "libc++",
+    values = [
+        "libc++",
+        "libstdc++",
+    ],
+)
+
+string_flag(
+    name = "target_cpu",
+    build_setting_default = "host",
+    values = [
+        "host",
+        "aarch64",
+    ],
+)

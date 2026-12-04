@@ -11,7 +11,7 @@ visibility(["//bazel/cuda/..."])
 CUDA_TOOLCHAIN_TYPE = "//bazel/cuda/toolchain:toolchain_type"
 
 # Export toolkit headers to native C++ consumers as well as CUDA sources.
-CUDA_TOOLKIT_HDRS = [Label("@cuda_toolkit//:headers")]
+CUDA_TOOLKIT_HDRS = [Label("//bazel/cuda:headers")]
 
 def _merged_compilation_inputs(ctx):
     """Merge the dependency compilation contexts."""

@@ -1,6 +1,6 @@
 # CUDA rules
 
-Hermetic nvcc builds for native Linux x86_64 and aarch64. CUDA 13.5.0 and
+Hermetic nvcc builds for Linux x86_64 and aarch64. CUDA 13.5.0 and
 Clang/libc++ 22.1.8 are pinned; CUDA and host code default to C++23.
 No system CUDA, compiler, or sysroot is required.
 
@@ -60,6 +60,20 @@ global flags select the host dialect, with per-target overrides in `host_copts`.
 The host dialect also controls which standard-library declarations nvcc sees
 during preprocessing; lowering it can break device compilation.
 
+## Cross-compilation
+
+An x86_64 machine can build for aarch64:
+
+```sh
+bazel build --config=aarch64 //path/to:app
+```
+
+`--config=aarch64` combines with `--config=libstdcxx`.
+
+nvcc does not read the target from the host compiler's flags, so the toolchain
+passes `--target-directory`. The reverse direction has no toolchain: an aarch64
+nvcc always compiles for the aarch64 ABI, where `char` is unsigned.
+
 ## Kernel linkage
 
 CUDA 13 makes template kernel host stubs internal by default. For a template
@@ -82,7 +96,7 @@ These flags do not add device linking.
 
 ## Limitations
 
-- No RDC, device linking, DLTO, cross-compilation, or clang-CUDA mode.
+- No RDC, device linking, DLTO, or clang-CUDA mode.
 - libc++ C++17/20 needs additional device annotations for `std::signbit`;
   C++23 is the supported dialect.
 - `cudart_static` requires the installed driver's `libcuda.so.1` at process
@@ -121,9 +135,12 @@ standard-library compatibility when updating CUDA or LLVM.
 
 ## Layout
 
+- `cuda.MODULE.bazel`: toolkit repositories and toolchain registration,
+  included from the root `MODULE.bazel`.
 - `cuda_library.bzl`: header-only `cc_library`, CUDA objects, and final
   `cc_library` for archiving/linking.
 - `private/`: nvcc actions using host flags from the resolved C++ toolchain.
 - `toolchain/`: nvcc configuration and toolchain registration.
-- `toolkit/`: pinned components extracted into one toolkit-shaped tree,
-  plus headers, static runtime, and driver-stub targets.
+- `toolkit/`: pinned components extracted into one toolkit-shaped tree per
+  architecture, plus headers, static runtime, and driver-stub targets.
+  Only the trees in use are fetched.

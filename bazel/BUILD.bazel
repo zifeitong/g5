@@ -15,22 +15,3 @@ cc_library(
         "//conditions:default": ["@bazel_tools//tools/cpp:malloc"],
     }),
 )
-
-# Set the target glibc version.
-platform(
-    name = "platform_linux",
-    constraint_values = [
-        "@platforms//os:linux",
-        "@llvm//constraints/libc:gnu.2.43",
-    ],
-    parents = ["@platforms//host"],
-)
-
-# Enables libstdc++ on Linux.
-platform(
-    name = "platform_linux_libstdcxx",
-    constraint_values = [
-        "@llvm//constraints/cxxstdlib:libstdcxx.16.1.0",
-    ],
-    parents = [":platform_linux"],
-)

@@ -13,8 +13,6 @@ _BASE_URL = "https://developer.download.nvidia.com/compute/cuda/redist/"
 _MANIFEST_URL = "{}redistrib_{}.json".format(_BASE_URL, CUDA_VERSION)
 _MANIFEST_SHA256 = "401529e951b845788177f999c0756c520c4d0db1cd4cd05c0a295e331884b596"
 
-# Native Linux archives; rctx.os.arch uses Java's architecture names.
-_PLATFORMS = {"amd64": "linux-x86_64", "aarch64": "linux-sbsa"}
 _MANIFEST = "redistrib.json"
 
 _COMPONENTS = [
@@ -31,9 +29,7 @@ _COMPONENTS = [
 ]
 
 def _cuda_toolkit_repository_impl(rctx):
-    platform = _PLATFORMS.get(rctx.os.arch)
-    if not platform:
-        fail("no CUDA toolkit is published for {}".format(rctx.os.arch))
+    platform = rctx.attr.platform
 
     rctx.download(
         url = _MANIFEST_URL,
@@ -74,6 +70,10 @@ def _cuda_toolkit_repository_impl(rctx):
 cuda_toolkit_repository = repository_rule(
     implementation = _cuda_toolkit_repository_impl,
     attrs = {
+        "platform": attr.string(
+            mandatory = True,
+            values = ["linux-x86_64", "linux-sbsa"],
+        ),
         "_build_file": attr.label(
             default = Label("//bazel/cuda:toolkit/toolkit.BUILD.bazel"),
             allow_single_file = True,

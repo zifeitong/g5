@@ -55,6 +55,9 @@ def _quote_tool_option(flag):
         flag = flag.replace("\\", "\\\\").replace('"', '\\"')
     return '"' + flag + '"'
 
+def _quote_include_option(path):
+    return _quote_tool_option("-iquote" + path)
+
 def prepare_cuda_compilation(
         ctx,
         cuda_toolchain,
@@ -77,9 +80,16 @@ def prepare_cuda_compilation(
     args.add_all(cuda_toolchain.compile_args)
 
     args.add_all(compilation_context.includes, before_each = "-I")
-    args.add_all(compilation_context.quote_includes, before_each = "-I")
+    args.add_all(
+        compilation_context.quote_includes,
+        map_each = _quote_include_option,
+        format_each = "-Xcompiler=%s",
+    )
     args.add_all(compilation_context.system_includes, before_each = "-isystem")
     args.add_all(compilation_context.external_includes, before_each = "-isystem")
+
+    # nvcc adds its own toolkit's headers with -I; a cross build takes them from there.
+    args.add("-isystem", cuda_toolchain.nvcc.dirname + "/../include")
     args.add_all(compilation_context.defines, before_each = "-D")
     for define in ctx.attr.local_defines:
         expanded = ctx.expand_location(define, targets = ctx.attr.additional_compiler_inputs)
