@@ -58,6 +58,9 @@ def _quote_tool_option(flag):
 def _quote_include_option(path):
     return _quote_tool_option("-iquote" + path)
 
+def _define_option(define):
+    return "-Xcompiler=" + _quote_tool_option("-D" + define)
+
 def prepare_cuda_compilation(
         ctx,
         cuda_toolchain,
@@ -90,13 +93,13 @@ def prepare_cuda_compilation(
 
     # nvcc adds its own toolkit's headers with -I; a cross build takes them from there.
     args.add("-isystem", cuda_toolchain.nvcc.dirname + "/../include")
-    args.add_all(compilation_context.defines, before_each = "-D")
+    args.add_all(compilation_context.defines, map_each = _define_option)
     for define in ctx.attr.local_defines:
         expanded = ctx.expand_location(define, targets = ctx.attr.additional_compiler_inputs)
         tokens = ctx.tokenize(ctx.expand_make_variables("local_defines", expanded, {}))
         if len(tokens) != 1:
             fail("local_defines entry must expand to one token: " + define)
-        args.add("-D", tokens[0])
+        args.add(_define_option(tokens[0]))
 
     args.add_all(host_flags, map_each = _quote_tool_option, format_each = "-Xcompiler=%s")
 
