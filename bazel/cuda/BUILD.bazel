@@ -1,4 +1,4 @@
-load("@bazel_skylib//rules:common_settings.bzl", "string_list_flag")
+load("@bazel_skylib//rules:common_settings.bzl", "repeatable_string_flag", "string_list_flag")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -15,7 +15,13 @@ string_list_flag(
     ],
 )
 
-# CUDA runtime and headers.
+# Extra nvcc flags for all cuda_library targets.
+repeatable_string_flag(
+    name = "copts",
+    build_setting_default = [],
+)
+
+# CUDA runtime, driver stub, and headers.
 [
     alias(
         name = target,
@@ -23,9 +29,11 @@ string_list_flag(
             "@platforms//cpu:x86_64": "@cuda_toolkit_x86_64//:" + target,
             "@platforms//cpu:aarch64": "@cuda_toolkit_aarch64//:" + target,
         }),
+        tags = ["manual"],
         target_compatible_with = ["@platforms//os:linux"],
     )
     for target in [
+        "cuda_driver",
         "cudart_static",
         "headers",
     ]

@@ -16,6 +16,7 @@ _UNSUPPORTED_HOST_FEATURES = [
     "cpp_modules",
     "thin_lto",
     "full_lto",
+    "per_object_debug_info",
 ]
 
 def _host_feature_configuration(ctx, cc_toolchain):
@@ -26,11 +27,23 @@ def _host_feature_configuration(ctx, cc_toolchain):
         unsupported_features = ctx.disabled_features + _UNSUPPORTED_HOST_FEATURES,
     )
 
-def _host_compile_flags(ctx, feature_configuration, cc_toolchain):
+def _expand_flags(ctx, attr_name, flags):
+    result = []
+    for flag in flags:
+        expanded = ctx.expand_location(flag, targets = ctx.attr.additional_compiler_inputs)
+        result.extend(ctx.tokenize(ctx.expand_make_variables(attr_name, expanded, {})))
+    return result
+
+def _host_compile_flags(ctx, feature_configuration, cc_toolchain, cuda_std, host_copts):
     compile_variables = cc_common.create_compile_variables(
         feature_configuration = feature_configuration,
         cc_toolchain = cc_toolchain,
-        user_compile_flags = ctx.fragments.cpp.copts + ctx.fragments.cpp.cxxopts,
+        user_compile_flags = (
+            ctx.fragments.cpp.copts +
+            ctx.fragments.cpp.cxxopts +
+            ["-std=" + cuda_std] +
+            host_copts
+        ),
         use_pic = True,
     )
     return cc_common.get_memory_inefficient_command_line(
@@ -75,7 +88,19 @@ def _prepare_cuda_compilation(
         feature_configuration = feature_configuration,
         action_name = ACTION_NAMES.cpp_compile,
     )
-    host_flags = _host_compile_flags(ctx, feature_configuration, cc_toolchain)
+    host_copts = _expand_flags(ctx, "host_copts", ctx.attr.host_copts)
+    host_flags = _host_compile_flags(ctx, feature_configuration, cc_toolchain, cuda_toolchain.cuda_std, host_copts)
+
+    nvcc_copts = ctx.attr._copts[BuildSettingInfo].value + _expand_flags(ctx, "copts", ctx.attr.copts)
+    for flag in nvcc_copts + host_copts:
+        if flag in ("-std", "--std") or flag.startswith("-std=") or flag.startswith("--std="):
+            fail("cannot override C++ standard with {}: cuda_library is pinned to -std={} by the CUDA toolchain".format(
+                flag,
+                cuda_toolchain.cuda_std,
+            ))
+    is_dbg = ctx.var["COMPILATION_MODE"] == "dbg"
+    if is_dbg:
+        nvcc_copts = [f for f in nvcc_copts if f not in ("-lineinfo", "--generate-line-info")]
 
     args = ctx.actions.args()
 
@@ -83,6 +108,8 @@ def _prepare_cuda_compilation(
     args.add("-std=" + cuda_toolchain.cuda_std)
     args.add_all(_generate_code_flags(archs))
     args.add_all(cuda_toolchain.compile_args)
+    if is_dbg:
+        args.add("-G")
 
     args.add_all(compilation_context.includes, before_each = "-I")
     args.add_all(
@@ -93,6 +120,7 @@ def _prepare_cuda_compilation(
     args.add_all(compilation_context.system_includes, before_each = "-isystem")
     args.add_all(compilation_context.external_includes, before_each = "-isystem")
 
+    # Demote nvcc.profile's implicit -I$(TOP)/include to -isystem after target headers.
     args.add("-isystem", cuda_toolchain.nvcc.dirname + "/../include")
     args.add_all(compilation_context.defines, map_each = _define_option)
     for define in ctx.attr.local_defines:
@@ -104,9 +132,12 @@ def _prepare_cuda_compilation(
 
     args.add_all(host_flags, map_each = _quote_tool_option, format_each = "-Xcompiler=%s")
 
-    args.add_all(ctx.attr.copts)
-    args.add_all(ctx.attr.host_copts, map_each = _quote_tool_option, format_each = "-Xcompiler=%s")
-    args.add_all(ctx.attr.ptxasopts, map_each = _quote_tool_option, format_each = "-Xptxas=%s")
+    args.add_all(nvcc_copts)
+    args.add_all(
+        _expand_flags(ctx, "ptxasopts", ctx.attr.ptxasopts),
+        map_each = _quote_tool_option,
+        format_each = "-Xptxas=%s",
+    )
 
     inputs = depset(
         direct = ctx.files.additional_compiler_inputs,
@@ -183,6 +214,10 @@ cuda_objects = rule(
         "archs": attr.string_list(),
         "_default_archs": attr.label(
             default = Label("//bazel/cuda:archs"),
+            providers = [BuildSettingInfo],
+        ),
+        "_copts": attr.label(
+            default = Label("//bazel/cuda:copts"),
             providers = [BuildSettingInfo],
         ),
     },

@@ -53,7 +53,6 @@ def _cuda_toolkit_repository_impl(rctx):
     rctx.template(
         "BUILD.bazel",
         rctx.attr._build_file,
-        substitutions = {"{CUDA_VERSION}": CUDA_VERSION},
         executable = False,
     )
 

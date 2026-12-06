@@ -13,8 +13,6 @@ filegroup(
     srcs = glob(
         [
             "bin/**",
-            "include/**",
-            "lib/**",
             "nvvm/**",
         ],
         allow_empty = False,
@@ -38,20 +36,14 @@ cc_import(
 )
 
 cc_import(
-    name = "cudadevrt_static_library",
-    static_library = "lib/libcudadevrt.a",
-    deps = [":headers"],
-)
-
-cc_import(
     name = "culibos_static_library",
     static_library = "lib/libculibos.a",
     deps = [":headers"],
 )
 
-# Link-time cuda driver stub.
+# Link-time CUDA driver stub for direct Driver API (cu*) callers.
 cc_import(
-    name = "cuda_driver_stub",
+    name = "cuda_driver",
     interface_library = "lib/stubs/libcuda.so",
     system_provided = 1,
     deps = [":headers"],
@@ -62,8 +54,6 @@ cc_library(
     name = "cudart_static",
     linkopts = ["-lrt"],
     deps = [
-        ":cuda_driver_stub",
-        ":cudadevrt_static_library",
         ":cudart_static_library",
         ":culibos_static_library",
     ],

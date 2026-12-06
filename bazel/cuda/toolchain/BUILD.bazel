@@ -16,6 +16,7 @@ _TOOLCHAINS = [
     cuda_toolchain(
         name = "nvcc_toolchain_{}_{}".format(exec_cpu, target_cpu),
         compile_args = [
+            "--objdir-as-tempdir",
             "--expt-relaxed-constexpr",
             "--extended-lambda",
             "-Werror=cross-execution-space-call",

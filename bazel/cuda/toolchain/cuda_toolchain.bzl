@@ -23,14 +23,14 @@ cuda_toolchain = rule(
             mandatory = True,
             allow_files = True,
             cfg = "exec",
-            doc = "The whole toolkit tree: bin/, nvvm/, include/, lib/.",
+            doc = "The toolkit compiler tree: bin/, nvvm/.",
         ),
         "compile_args": attr.string_list(
             doc = "Extra nvcc flags for every cuda_library.",
         ),
         "cuda_std": attr.string(
             default = "c++23",
-            doc = "nvcc's -std for .cu device compilation.",
+            doc = "C++ standard for .cu compilation (device and host passes).",
         ),
     },
 )
